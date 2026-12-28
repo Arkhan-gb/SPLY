@@ -27,3 +27,12 @@ Asynchronous handoff log, not a live chat room. Append dated entries; do not era
 - **Experiments actually run:** `python3 docs/reviews/2026-12-28-nonidentifiability.py`. No test suite exists.
 - **Open questions and risks:** owner to choose v0 task and grammar; decide ADR-0001.
 - **Requested next action:** owner or another agent challenges F1–F6; then draft the v0 specification.
+
+## Owner decision — 2026-12-28
+- **Decision owner:** Project owner.
+- **Status:** ACCEPTED.
+- **Decision:** approve exact recovery of univariate polynomials over Q from finite, exact, noise-free rational observations as the first experimental target, with an explicitly declared maximum degree bound.
+- **Scope boundary:** this is a narrow calibration problem, not a claim of arbitrary function discovery. No implementation is authorized until the v0 input/output contract, edge-case behavior, evaluation protocol, baselines, metrics, resource budgets, and acceptance criteria are specified and reviewed.
+- **Recorded in:** `docs/decisions/ADR-0001-phase-zero-boundary.md`, `AI/PROJECT_CONTEXT.md`, and `docs/MATHEMATICAL_FOUNDATIONS.md`.
+- **Tests/experiments:** none; this update records a project decision and documentation only.
+- **Next action:** complete and independently review the v0 mathematical and evaluation specification.
