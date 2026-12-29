@@ -1,15 +1,13 @@
 # SPLY — Canonical Project Context
 
-**Role:** persistent compact context for all contributors. **Stage:** Phase Zero. **Baseline date:** 2026-12-28.
+**Role:** persistent compact context for all contributors.  
+**Stage:** Phase Zero — specification review.  
+**Last updated:** 2026-12-28.
 
 ## Identity and mission
-
-SPLY (Mathematical & Scientific Discovery System) is a proposed computational research system for investigating mathematical structures and scientific models from observations, data, constraints, sequences, and relationships. The ambition goes beyond curve fitting: formulate testable hypotheses, search structured candidate spaces, and evaluate findings with independent verification and explicit uncertainty.
-
-Mission: develop reliable computational methods that turn mathematical and scientific information into testable hypotheses and systematically evaluate possible explanations.
+SPLY (Mathematical & Scientific Discovery System) is a proposed computational research system for investigating mathematical structures and scientific models from observations, data, constraints, sequences, and relationships. Its long-term ambition is to formulate testable hypotheses, search structured candidate spaces, and evaluate findings with independent verification and explicit uncertainty.
 
 ## Non-negotiable principles
-
 1. Mathematical correctness over apparent sophistication.
 2. Evidence and verification over plausible output.
 3. Reproducibility and traceability.
@@ -19,27 +17,22 @@ Mission: develop reliable computational methods that turn mathematical and scien
 7. Incremental engineering justified by experiments.
 
 ## Long-term research directions (not implemented)
-
-- Function Discovery.
-- Integral Discovery.
-- Theorem/conjecture discovery.
-- Scientific Model Discovery.
-- Structural discovery, including geometric, algebraic, and combinatorial structures.
-
-The long-term directions remain research goals, not implemented capabilities.
+Function discovery; integral discovery; theorem/conjecture discovery; scientific model discovery; geometric, algebraic, and combinatorial structural discovery. These are research goals, not implemented capabilities.
 
 ## Accepted first experimental target
+ADR-0001 is accepted. The first experiment is exact recovery of **univariate polynomials over Q** from finite, exact, noise-free rational observations, with an explicitly declared maximum degree bound. This is a narrow calibration problem, not general function discovery.
 
-ADR-0001 has been accepted by the project owner.
+Initial exclusions: noisy data, irrational/transcendental functions, multivariate polynomials, and unrestricted symbolic expressions. Exact observations do not establish a unique generating function outside the declared class and degree bound.
 
-The first experimental target is exact recovery of **univariate polynomials over Q** from finite, exact, noise-free rational observations, with an explicitly declared maximum degree bound. This is a narrow calibration problem, not general function discovery.
-
-The initial scope excludes noisy data, irrational/transcendental functions, multivariate polynomials, and unrestricted symbolic expressions. Exact observations do not automatically establish a unique generating function outside the declared polynomial class and degree bound.
-
-No implementation is authorized yet. The input contract, insufficient/inconsistent-data behavior, sampling and evaluation protocol, baselines, metrics, resource budgets, and acceptance criteria remain to be specified and reviewed.
+## Current verified status
+- PRs #1–#4 are merged.
+- `docs/POLYNOMIAL_RECOVERY_SPEC_V0.md` exists and remains a draft for independent review, not accepted.
+- Implementation is not authorized.
+- No recovery engine, independent verifier, benchmark generator, automated test suite, CLI, API, or database is claimed to exist.
+- The independent Phase Zero review is in `docs/reviews/2026-12-28-phase-zero-review.md`; findings F1–F11 should be checked directly.
+- The current exact next steps and task order are in `AI/NEXT_ACTIONS.md`. That file is the operational handoff; verify it against live GitHub before acting.
 
 ## Essential distinctions
-
 - Numerical fit ≠ generalization.
 - Held-out performance ≠ proof over a domain.
 - Symbolic equivalence ≠ empirical adequacy of a scientific model.
@@ -47,29 +40,13 @@ No implementation is authorized yet. The input contract, insufficient/inconsiste
 - No candidate found ≠ no candidate exists.
 - A tool's inability to prove equality or inequality ≠ disproof.
 
-Potential claim states: `VERIFIED`, `UNVERIFIED`, `REJECTED`, `UNKNOWN`. Define the claim and required evidence before using them in software.
+Potential claim states such as VERIFIED, UNVERIFIED, REJECTED, and UNKNOWN must be defined against explicit claims and evidence before software use.
 
 ## Architecture direction (proposed)
-
-A shared core may coordinate input/representation, pattern analysis, hypothesis generation, search, independent verification, experiment tracking, and knowledge management. Specialized engines own domain semantics and validation. Interfaces, UI/CLI, and persistence remain separate from mathematical reasoning.
-
-Learning/history may recommend strategies but must never decide mathematical truth. This architecture remains a proposal and should be simplified if experiments show a smaller design is sufficient.
-
-## Current repository status
-
-- Repository: `Arkhan-gb/SPLY`.
-- Stage: Phase Zero — definition, mathematical foundations, architecture, research planning.
-- No executable engine, API, CLI, dataset pipeline, or verified scientific capability is claimed.
-- Legacy experimental files `alpha.py` and `beta.py` are explicitly excluded; do not recover, reuse, repair, or base the new design on them.
+A shared core may coordinate input/representation, pattern analysis, hypothesis generation, search, independent verification, experiment tracking, and knowledge management. Specialized engines own domain semantics and validation. Keep UI/CLI and persistence separate from mathematical reasoning. This is a design hypothesis, not an implementation mandate. Learning/history may suggest strategies but must never decide mathematical truth.
 
 ## Decision discipline
+The Charter and accepted ADRs define approved decisions. Other algorithms, frameworks, libraries, storage, and formal verification choices remain proposals until reviewed and accepted. Do not convert chat suggestions into project decisions without recording them.
 
-The Charter and accepted ADRs define approved decisions. Other algorithms, frameworks, libraries, storage, and formal verification choices remain proposals until an ADR or specification is reviewed and accepted. Do not convert chat suggestions into project decisions without recording and reviewing them.
-
-## Immediate priorities
-
-1. Write the v0 mathematical specification for exact univariate polynomial recovery over Q.
-2. Define input representation, degree-bound semantics, and insufficient/inconsistent-data outcomes.
-3. Design an evaluation protocol with explicit sampling strategies that can expose misleading train/test splits.
-4. Select fair exact-arithmetic baselines and operational metrics.
-5. Set measurable Phase Zero exit criteria; only then approve the first implementation milestone.
+## Owner and collaboration
+The human project owner sets priorities and retains final acceptance authority. Every contributor must inspect the live repository, use focused branches/PRs, document evidence and actual tests, and leave a dated handoff for the next contributor. See `AI/START_HERE.md`, `AI/NEXT_ACTIONS.md`, and `AI/WORK_PROTOCOL.md`.
