@@ -149,7 +149,8 @@ No review finding is accepted merely because it appears here. Record a decision 
 
 | Finding / entry reference | Decision | Rationale | Owner | Date | Canonical document updated |
 |---|---|---|---|---|---|
-| _No decisions recorded yet._ | | | | | |
+| 2026-12-28 Claude, F1: behaviour at exactly d+1 points | `RECOVERED` with a warning | Owner approved the recommendation in chat, for drafting v0.2 | Project owner | 2026-12-28 | `docs/POLYNOMIAL_RECOVERY_SPEC_V0.md` (draft) |
+| 2026-12-28 Claude, F4: non-canonical rationals | Reject, do not normalise | Same | Project owner | 2026-12-28 | Same |
 
 ### Open disagreements
 

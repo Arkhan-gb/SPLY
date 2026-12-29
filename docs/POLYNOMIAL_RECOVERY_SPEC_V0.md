@@ -1,10 +1,12 @@
 # Polynomial Recovery Specification v0
 
+- **Version:** 0.2
 - **Status:** Draft for independent review; not yet accepted.
 - **Date:** 2026-12-28.
 - **Scope authority:** ADR-0001 (accepted).
 - **Implementation status:** Not authorized by this draft.
-- **Related:** `docs/MATHEMATICAL_FOUNDATIONS.md`, `docs/RESEARCH_ROADMAP.md`, `docs/reviews/2026-12-28-phase-zero-review.md`.
+- **Related:** `docs/MATHEMATICAL_FOUNDATIONS.md`, `docs/RESEARCH_ROADMAP.md`, `AI/STRATEGIC_REVIEW_BOARD.md` (review of 2026-12-28, findings F1–F5 and F8).
+- **Changes from 0.1:** degree-bound warning and redundant-point count; formal input grammar; resource limits; certificates for negative results; corrected output example; reference classification for evaluation.
 
 ## 1. Purpose
 
@@ -40,13 +42,22 @@ The task is to determine which of the following applies:
 
 If there are at least \(d+1\) distinct input values \(x_i\), then at most one polynomial of degree at most \(d\) can satisfy all observations. If such a polynomial exists, it is unique.
 
-If there are fewer than \(d+1\) distinct input values and the observations are mutually consistent at repeated inputs, there are infinitely many polynomials in \(\mathcal P_d\) satisfying them. This includes the edge case \(d=0\): one distinct input is sufficient to determine a constant polynomial.
+If there are fewer than \(d+1\) distinct input values and the observations are mutually consistent at repeated inputs, there are infinitely many polynomials in \(\mathcal P_d\) satisfying them. For \(d=0\), this case means no observations at all; one distinct input already determines a constant.
+
+### 2.2 What the degree bound does and does not give
+
+Let \(m\) be the number of distinct x-values and \(r=m-(d+1)\) the number of **redundant points**.
+
+- With \(r=0\), every consistent input has exactly one interpolant in \(\mathcal P_d\), whatever the y-values are. The data cannot contradict the degree bound.
+- With \(r>0\), the data passed \(r\) checks. This still does not prove the bound: \(x^3-x\) sampled at \(-1,0,1\) with \(d=1\) has \(r=1\) and fits the zero polynomial.
+
+`RECOVERED` is always unique within \(\mathcal P_d\). It equals the generating object **only if** that object belongs to \(\mathcal P_d\).
 
 These statements concern uniqueness only inside the declared class \(\mathcal P_d\). They do not prove that the polynomial is the unique possible function or the true generating law outside that assumption.
 
-## 3. Proposed input contract
+## 3. Input contract
 
-The following is the proposed v0 wire format, subject to review:
+The input is one JSON object, encoded as UTF-8 without a byte-order mark:
 
 ```json
 {
@@ -60,29 +71,55 @@ The following is the proposed v0 wire format, subject to review:
 }
 ```
 
-### 3.1 Rational syntax
+It has exactly the two keys shown. Duplicate keys, unknown or missing keys, `NaN` and `Infinity` are rejected. JSON whitespace (including a final newline) is allowed around the object; any other trailing content is rejected. A parser failure of any kind, including excessive nesting, is `INVALID_INPUT`. The grammar of §3.1 applies to the decoded string, after JSON escapes.
 
-- A rational is encoded as a JSON string containing either an integer (for example, `"0"`, `"-12"`) or a fraction `"p/q"` (for example, `"3/5"`, `"-7/4"`).
-- The denominator must be nonzero.
-- The proposed canonical form has a positive denominator and coprime numerator/denominator; integers are represented without `/1`.
-- Decimal JSON numbers and floating-point values are rejected. They do not express exact rational input reliably.
-- Parsing must use integer arithmetic; no binary floating-point conversion is permitted in the exact path.
+### 3.1 Rational grammar
 
-### 3.2 Structural validation
+A coordinate is a JSON string whose **whole** content matches, using ASCII characters only:
 
-- `degree_bound` must be a nonnegative integer, not a boolean, string, or floating-point value.
-- `observations` must be a finite array of two-element arrays.
-- Each coordinate must satisfy the rational-string grammar above.
-- Empty observations are syntactically valid but mathematically insufficient for every degree bound.
-- Input size, degree, and rational bit-length limits must be explicit configuration/resource limits, not silent truncation.
+```
+0 | -?[1-9][0-9]* | -?[1-9][0-9]*/([2-9]|[1-9][0-9]+)
+```
 
-Malformed syntax or structure returns `INVALID_INPUT`. Exceeding a configured resource/input limit returns a separately identified limit outcome, not `INCONSISTENT_DATA`.
+In the fraction form, numerator and denominator must also be coprime. Non-canonical input is **rejected, not normalised** (owner decision, 2026-12-28).
+
+| Accepted | Rejected |
+|---|---|
+| `0`, `-12`, `1/2`, `-7/4` | `-0`, `007`, `+1`, `2/4`, `5/1`, `0/3`, `1/0`, `1/-2`, ` 1`, `1_000`, `1.5`, non-ASCII digits, a trailing newline |
+
+A regular-expression library's `^...$` or `\d` must not be assumed to implement this. Parsing uses integer arithmetic only.
+
+### 3.2 Structure
+
+- `degree_bound` is a JSON number literal matching `0|[1-9][0-9]*`. Booleans, strings, `-0`, `3.0` and `3e0` are rejected.
+- `observations` is an array of arrays of exactly two strings.
+- An empty `observations` array is valid and yields `INSUFFICIENT_DATA`.
+
+### 3.3 Resource limits (provisional)
+
+| Limit | Provisional value | Applies to |
+|---|---|---|
+| `MAX_INPUT_BYTES` | 65,536 | raw input, before parsing |
+| `MAX_DEGREE_BOUND` | 16 | `degree_bound` |
+| `MAX_ROWS` | 200 | rows, including duplicates |
+| `MAX_DIGITS` | 30 | decimal digits of each numerator and denominator |
+| `MAX_OUTPUT_BITS` | 200,000 | bit length of each output numerator and denominator |
+
+A value equal to a limit is allowed. Exceeding one returns `RESOURCE_LIMIT` with the limit's name. Limits are configurable so that tests can lower them; the configuration is recorded in every report.
+
+Check order: input bytes; JSON parsing and structure; `degree_bound`; row count; then each string in document order: (a) longer than `2*MAX_DIGITS+2` characters → `RESOURCE_LIMIT`; (b) grammar fails → `INVALID_INPUT`; (c) a digit run longer than `MAX_DIGITS` → `RESOURCE_LIMIT`; (d) not coprime → `INVALID_INPUT`. Oversized integer literals are detected by length, before conversion. `MAX_OUTPUT_BITS` is checked only on coefficients that are written in the result (the polynomial or the `TWO_SOLUTIONS` vectors), never on an unreported candidate, so row order cannot change the status.
+
+The implementation must be able to write any number within `MAX_OUTPUT_BITS`. For example, Python refuses integer-to-string conversion above 4,300 digits unless configured.
+
+**Basis for the values.** `docs/reviews/2026-12-28-spec-v0.2-limit-measurements.py` timed naive `Fraction` arithmetic on random inputs (one seed, one 2-core cloud machine, Python 3.13.18). At d=16 with 30 digits, the largest coefficient had 27,626 bits and the estimated time for 200 rows was 3.0 s. At d=32 with 100 digits it had 356,356 bits and the estimate for 1,000 rows was about 55 minutes. These are samples, not bounds. The values must be revisited after baseline measurements.
+
+A wall-clock or memory budget is not yet set. When one exists, it also yields `RESOURCE_LIMIT`, and such results are exempt from the determinism requirement.
 
 ## 4. Repeated input values
 
-Normalize observations by their exact rational x-coordinate:
+Group observations by their exact rational x-coordinate. Rows are identified by their 0-based position in the input:
 
-- Repeated pairs with the same x and same y are redundant. The proposed policy is to deduplicate them for solving while preserving original input in the report.
+- Repeated pairs with the same x and same y are redundant. The proposed policy is to deduplicate them for solving. The result does not echo the input; row indices refer to it.
 - The same x paired with different y values is a contradiction and returns `INCONSISTENT_DATA`.
 - The number of distinct x-values, not the raw number of rows, determines whether there is enough information for uniqueness.
 
@@ -90,59 +127,96 @@ The normalization step must be deterministic and must not use approximate equali
 
 ## 5. Classification and required behavior
 
-Apply the following decision order:
+Apply in this order:
 
-1. Validate the input syntax and configured limits. Return `INVALID_INPUT` or `RESOURCE_LIMIT` as applicable.
-2. Group observations by exact x. If any x has more than one distinct y, return `INCONSISTENT_DATA`.
-3. Let \(m\) be the number of distinct x-values.
-4. If \(m<d+1\), return `INSUFFICIENT_DATA`. Under the stated class, consistent observations in this case admit multiple solutions.
-5. If \(m\geq d+1\), construct the unique degree-\(\leq d\) interpolant from any deterministic selection of \(d+1\) distinct points, then check it against every supplied distinct observation.
-6. If every observation matches exactly, return `RECOVERED` with the polynomial and uniqueness claim. Otherwise return `INCONSISTENT_DATA`.
+1. Validate limits and syntax (§3). Return `RESOURCE_LIMIT` or `INVALID_INPUT`.
+2. If some x has two different y-values, return `INCONSISTENT_DATA` with a `CONFLICT` certificate `[i, k]`: \(k\) is the lowest-index row whose y differs from that of the first row with the same x, and \(i\) is that first row.
+3. Let \(m\) be the number of distinct x-values. The distinct rows are the first occurrence of each x, in input order.
+4. If \(m<d+1\), return `INSUFFICIENT_DATA` with a `TWO_SOLUTIONS` certificate.
+5. Otherwise interpolate the first \(d+1\) distinct rows and evaluate the result at every other distinct row.
+6. If all match, return `RECOVERED` with \(r=m-(d+1)\). If \(r=0\), include the warning `DEGREE_BOUND_UNTESTED` (owner decision, 2026-12-28).
+7. If one does not match, return `INCONSISTENT_DATA` with a `DEGREE_VIOLATION` certificate built from the first \(d+1\) distinct rows and the first row that does not match.
 
-The selection order must be deterministic (for example, preserve first occurrence after exact duplicate normalization) and recorded for reproducibility. Correctness must not depend on the order chosen.
+The mathematical result must not depend on row order. Selected rows and certificates may, and are deterministic for a given input.
 
-## 6. Proposed output contract
-
-Successful recovery:
+## 6. Output contract
 
 ```json
 {
   "status": "RECOVERED",
   "degree_bound": 3,
+  "row_count": 4,
   "distinct_x_count": 4,
   "polynomial": {
     "coefficient_order": "ascending",
-    "coefficients": ["1/2", "0", "1", "0"]
+    "coefficients": ["1/2", "0", "1"],
+    "degree": 2
   },
+  "selected_rows": [0, 1, 2, 3],
+  "redundant_points": 0,
+  "warnings": ["DEGREE_BOUND_UNTESTED"],
   "claims": {
     "matches_all_observations": "VERIFIED",
     "degree_at_most_bound": "VERIFIED",
     "unique_in_declared_class": "VERIFIED"
+  },
+  "limits": {
+    "MAX_INPUT_BYTES": 65536,
+    "MAX_DEGREE_BOUND": 16,
+    "MAX_ROWS": 200,
+    "MAX_DIGITS": 30,
+    "MAX_OUTPUT_BITS": 200000
   }
 }
 ```
 
-The example is illustrative of the schema, not a benchmark result.
+The example illustrates the schema; it is not a benchmark result.
 
-- Coefficients are ordered from \(a_0\) to \(a_k\) for \(p(x)=\sum_{j=0}^{k}a_jx^j\).
-- Coefficients are exact canonical rationals.
-- Trailing zero coefficients are removed. The zero polynomial is represented by the single coefficient `["0"]`; its reported degree is `null` (or an explicitly documented equivalent convention).
-- The output must include the declared degree bound and enough metadata to reproduce the claim.
-- A non-success result must not contain a purported verified polynomial. It should include a stable status and a concise machine-readable reason.
-- Diagnostic details must not expose internal exceptions as if they were mathematical conclusions.
+- Output rationals follow the grammar of §3.1 (digit limits of input do not apply).
+- `coefficients` lists \(a_0\) to \(a_k\) with trailing zeros removed. The zero polynomial is `["0"]` with `"degree": null`.
+- `warnings` is always present and may be empty.
+- `selected_rows` lists only the \(d+1\) rows used for interpolation.
+- `status`, `warnings` and `limits` appear in every result. `degree_bound`, `row_count` and `distinct_x_count` appear in the three mathematical outcomes.
+- `polynomial`, `selected_rows`, `redundant_points` and `claims` appear only in `RECOVERED`. `certificate` appears only in the two negative mathematical outcomes.
+- Other results carry a `reason`: the limit name for `RESOURCE_LIMIT`; for `INVALID_INPUT`, `BAD_JSON` (not parseable JSON, including a byte-order mark, `NaN` or `Infinity`), `BAD_STRUCTURE` (duplicate, unknown or missing keys, wrong types or shapes, bad `degree_bound` form) or `BAD_RATIONAL`; `UNEXPECTED_FAILURE` or `VERIFICATION_FAILED` for `INTERNAL_ERROR`.
+- Internal exception text is never presented as a mathematical conclusion.
 
-Proposed status vocabulary:
+### 6.1 Certificates
+
+For `INSUFFICIENT_DATA`, two different polynomials of degree at most \(d\) that both fit every row:
+
+```json
+{"kind": "TWO_SOLUTIONS", "first": ["0", "1"], "second": ["0", "0", "1"]}
+```
+
+(\(d=2\), rows \((0,0),(1,1)\).) Construction: `first` is the interpolant of the \(m\) distinct rows (zero if \(m=0\)); `second` is `first` plus \(\prod(x-x_i)\), which is 1 if \(m=0\). Both have degree at most \(d\) because \(m\le d\). Two solutions imply infinitely many.
+
+For a repeated x with different y:
+
+```json
+{"kind": "CONFLICT", "rows": [0, 1]}
+```
+
+For data that need a degree above \(d\):
+
+```json
+{"kind": "DEGREE_VIOLATION", "rows": [0, 1, 2]}
+```
+
+(\(d=1\), rows \((0,0),(1,1),(2,4)\).) The \(d+2\) rows have distinct x and a nonzero divided difference of order \(d+1\), so no polynomial of degree at most \(d\) fits them.
+
+Status vocabulary:
 
 | Status | Meaning |
 |---|---|
-| `RECOVERED` | A unique polynomial in the declared class was returned and verified. |
-| `INSUFFICIENT_DATA` | Consistent observations do not uniquely determine a member of the declared class. |
-| `INCONSISTENT_DATA` | No polynomial in the declared class satisfies all observations, or repeated x-values conflict. |
-| `INVALID_INPUT` | The input violates the contract. |
-| `RESOURCE_LIMIT` | A declared resource/input limit prevented a conclusion. |
-| `INTERNAL_ERROR` | An unexpected operational failure occurred; no mathematical conclusion is implied. |
+| `RECOVERED` | One polynomial in the declared class fits, and it was verified. |
+| `INSUFFICIENT_DATA` | More than one fits; certificate verified. |
+| `INCONSISTENT_DATA` | None fits; certificate verified. |
+| `INVALID_INPUT` | The input violates §3. |
+| `RESOURCE_LIMIT` | A declared limit prevented a conclusion. |
+| `INTERNAL_ERROR` | Operational failure or failed verification; no mathematical conclusion. |
 
-Search outcome and claim verification are separate concepts. Do not overload `UNVERIFIED` to mean both “not checked” and “checked but undecidable.” For this restricted exact polynomial task, the verifier should be able to decide the specified claims exactly; if it cannot complete, report an operational/unknown state explicitly.
+Search outcome and claim verification are separate concepts.
 
 ## 7. Reconstruction methods and baselines
 
@@ -166,76 +240,72 @@ Construct the divided-difference representation and convert it to the canonical 
 
 ### 7.3 Consistency check
 
-When there are more than \(d+1\) distinct observations, use a deterministic subset of \(d+1\) points to obtain the candidate and evaluate it exactly at every remaining point. A linear-system formulation over \(\mathbb Q\) may be included as an additional reference implementation.
+When there are more than \(d+1\) distinct observations, obtain the candidate from the first \(d+1\) (§5) and evaluate it exactly at every remaining one. A linear-system formulation over \(\mathbb Q\) may be included as an additional reference implementation.
 
 No baseline should be described as novel. The purpose is to establish correctness and performance reference points.
 
 ## 8. Independent verification
 
-The verifier is a separate component and must not rely on the reconstruction routine's success flag or internal intermediate state.
+The verifier is a separate component and must not rely on the reconstruction routine's status or intermediate state. It receives the original input, the limits and the proposed result. It counts distinct x-values itself.
 
-It receives:
-- the original input observations;
-- the declared degree bound;
-- the candidate coefficient vector;
-- the claim(s) being checked.
+| Result | The verifier checks |
+|---|---|
+| `RECOVERED` | canonical coefficients; degree \(\le d\); exact match at every row; \(m\ge d+1\); `selected_rows`, `redundant_points`, warning and `claims` as §5 and §6 require. |
+| `INSUFFICIENT_DATA` | both vectors canonical, different, of degree \(\le d\), and matching every row. |
+| `CONFLICT` | two valid row indices with equal x and different y. |
+| `DEGREE_VIOLATION` | \(d+2\) valid row indices with distinct x; its own divided difference of order \(d+1\) is nonzero. |
 
-It independently checks:
+For every mathematical result it also checks every other field of §6 against its own reading of the input and limits (`degree_bound`, `row_count`, `distinct_x_count`, `polynomial.degree`, `coefficient_order`, `limits`, `warnings`), and rejects missing or extra fields.
 
-1. Every coefficient is a valid exact rational.
-2. The coefficient vector is in canonical form.
-3. The polynomial's degree is at most \(d\).
-4. Exact evaluation at every original observation equals its supplied y-value.
-5. The uniqueness claim is justified by at least \(d+1\) distinct x-values and the uniqueness theorem.
+If a check fails, the final result is `INTERNAL_ERROR` with `VERIFICATION_FAILED`.
 
-The verifier should import no reconstruction implementation code. Shared low-level rational parsing, if unavoidable, must be minimized and documented; tests should include independently constructed verifier inputs and known-answer cases.
+The verifier imports no reconstruction code. A shared rational parser is allowed only if documented and tested separately, because an error there would not be caught by the verifier. `INVALID_INPUT` and `RESOURCE_LIMIT` carry no certificate and are covered by tests.
 
-A verified interpolation establishes consistency and uniqueness within \(\mathcal P_d\), not the true origin of the observations or generalization outside them.
+A verified result establishes a statement about the supplied rows and \(\mathcal P_d\), not the origin of the observations.
 
 ## 9. Evaluation protocol
 
-### 9.1 Dataset generation
+### 9.1 Reference classification
 
-Use a deterministic synthetic generator with recorded seed and version. Generate a hidden polynomial by sampling:
+The expected status of a case depends only on the input and the limits, never on what a hidden generator intended. A **false `RECOVERED`** is a `RECOVERED` result where the reference status differs, or whose coefficients differ from the reference.
 
-- degree \(k\) from a declared range with \(0\leq k\leq d_{max}\);
-- rational coefficients with declared numerator and denominator bit-length bounds;
-- distinct rational x-values from declared sampling families.
+For generated cases, the reference follows from construction:
 
-Store the hidden polynomial only in the evaluator's private expected-answer record. Do not pass it to the reconstruction process or verifier as an input hint.
+| Construction (hidden \(p\) of degree \(k\)) | Expected status |
+|---|---|
+| \(k\le d\), \(m\ge d+1\), no y changed | `RECOVERED`, equal to \(p\) |
+| \(m<d+1\), no conflicting rows | `INSUFFICIENT_DATA` |
+| \(k\le d\), \(m\ge d+2\), exactly one distinct row's y changed | `INCONSISTENT_DATA` |
+| \(k>d\), \(m\ge\max(k+1,d+2)\) | `INCONSISTENT_DATA` |
+| \(k>d\), \(m=d+1\) | `RECOVERED`; coefficients from the oracle below (they differ from \(p\)) |
 
-The generator specification, seed, generated cases, and expected outputs must be versioned so another contributor can reproduce the suite.
+Changing a y-value when \(m=d+1\) gives another consistent input, so it must not be labelled inconsistent. For the zero polynomial, treat \(k\) as below every bound. The case \(k>d\), \(d+2\le m\le k\) can go either way (§2.2). Its reference, and the coefficients for \(k>d\), \(m=d+1\), are computed by an exact linear-system solver over \(\mathbb Q\), written separately from the reconstruction and verifier.
 
-### 9.2 Required case families
+Cases where the reference is `RECOVERED` but differs from the hidden polynomial are reported separately as **assumption violations**. They are not solver errors.
 
-The frozen evaluation suite must include:
+### 9.2 Dataset generation
+
+Use a deterministic generator with recorded seed and version: degrees, rational coefficients with declared size bounds, and distinct x-values from declared sampling families. The hidden polynomial stays in the evaluator's private record and is never given to the solver or verifier. The declared `degree_bound` must not always equal the hidden degree.
+
+In addition to the frozen suite, run property tests with fresh, recorded seeds, to limit overfitting to a visible suite.
+
+### 9.3 Required case families
 
 - Degree zero, zero polynomial, constant and sparse polynomials.
-- Degree exactly at the declared bound and degree below the bound.
-- Exactly \(d+1\) distinct observations.
+- Hidden degree below, equal to and above the declared bound.
+- \(m\) equal to 0, \(d\), \(d+1\) and \(d+2\) or more.
 - More than \(d+1\) observations, both consistent and inconsistent.
-- Fewer than \(d+1\) distinct x-values.
-- Repeated identical observations.
-- Conflicting y-values at a repeated x.
-- Negative, zero, integer, and fractional x-values.
-- Negative, zero, integer, and fractional coefficients.
-- Large numerator/denominator bit lengths within declared limits.
-- Input permutations to test order independence.
-- Boundary values for configured degree, input-size, and resource limits.
-- Malformed rational strings, zero denominators, and malformed structures.
+- The §2.2 example, where an out-of-class polynomial fits despite \(r>0\).
+- Repeated identical rows; conflicting y at a repeated x.
+- Negative, zero, integer and fractional x-values and coefficients.
+- Each limit of §3.3 at its value and just above it.
+- Input permutations.
+- Every accepted and rejected form in §3.1; malformed JSON, duplicate and unknown keys.
+- Wrong results and certificates fed directly to the verifier, which must reject them.
 
-### 9.3 Sampling designs and interpretation
+### 9.4 Sampling and interpretation
 
-Report the sampling design explicitly. Do not rely on a generic random train/test split.
-
-Separate these experiments:
-
-- **Interpolation/recovery:** observations supplied to the solver; exact coefficient comparison against the hidden synthetic polynomial.
-- **Consistency:** extra supplied observations test whether one degree-bounded polynomial explains all points.
-- **Off-grid evaluation:** additional points generated from the same hidden polynomial are used to test the recovered candidate. This validates the implementation against the synthetic generator assumption; it is not proof that arbitrary real-world observations arose from that polynomial.
-- **Adversarial/structured placement:** include regularly spaced, clustered, negative, fractional, and otherwise structured rational x-values to reveal dependence on point placement.
-
-For any fixed set of observations, other function classes may agree at every observed point and differ elsewhere. Do not claim general function identification.
+Report the sampling design. Include regularly spaced, clustered, negative and fractional x-values. Once coefficients match exactly, evaluation at further points adds no mathematical evidence; keep it only as a differential test of the evaluation code.
 
 ## 10. Metrics and resource budgets
 
@@ -244,8 +314,9 @@ Primary correctness metrics:
 - Exact coefficient-vector match for generated, uniquely determined cases.
 - Correct status classification for insufficient, inconsistent, invalid, and resource-limited cases.
 - Exact verification success for every returned candidate.
-- Zero false `RECOVERED` results.
-- Deterministic output for identical normalized input and configuration.
+- Zero false `RECOVERED` results, as defined in §9.1.
+- Every certificate accepted by the verifier, and every deliberately wrong one rejected.
+- Deterministic output for identical input and configuration (except time or memory budget results).
 
 Operational metrics:
 
@@ -265,7 +336,7 @@ The following are proposed gates for owner and reviewer approval, not yet accept
 3. The frozen deterministic suite and its generator are specified and reproducible.
 4. Exact Lagrange or Newton reference behavior is fully defined; preferably both are compared.
 5. Independent verifier responsibilities and separation are documented.
-6. The implementation milestone has measurable correctness requirements: 100% exact classification and recovery on the frozen in-scope suite, zero false successful recoveries, and reproducible reports.
+6. The implementation milestone has measurable correctness requirements: 100% exact classification and recovery on the frozen in-scope suite and recorded property-test seeds, zero false successful recoveries, and reproducible reports.
 7. Runtime and memory are measured against named baselines on a declared environment; numeric performance thresholds are approved only after baseline measurements.
 8. Resource limits and expected behavior at each limit are explicit.
 
@@ -276,7 +347,7 @@ Passing these gates authorizes a separate implementation plan; it does not itsel
 - Never pass untrusted user input to `sympy.sympify` or other expression evaluators that may execute code.
 - Parse rational values using a narrow, explicit grammar.
 - Avoid unrestricted symbolic expression parsing in v0.
-- Keep reconstruction, verification, input/output, and benchmark generation separable.
+- Keep reconstruction, verification, reference oracle, input/output, and benchmark generation separable.
 - Record dependency versions, environment, seeds, and commands for every reported experiment.
 - Do not add a shared framework or broad architecture abstractions until a second use case demonstrates the need.
 
@@ -295,16 +366,22 @@ This specification does not cover:
 
 These may be considered in later, separately specified research tracks.
 
-## 14. Open decisions for review
+## 14. Decisions
 
-1. Accept or amend the proposed rational string grammar and canonical-input requirement.
-2. Accept or amend duplicate-observation normalization.
-3. Confirm the proposed status names and output schema.
-4. Choose whether Lagrange, Newton, or both are required baseline implementations.
-5. Set provisional degree, coefficient bit-length, and dataset-size ranges for the first frozen suite.
-6. Choose the reference environment and measurement method for runtime and peak memory.
-7. Decide whether an independent engineering reviewer should inspect security and component boundaries before implementation.
-8. Approve measurable performance budgets only after baseline measurements exist.
+Decided by the owner on 2026-12-28 (approving the recommendations for this draft; this does not accept the specification):
+
+- With exactly d+1 distinct points, return `RECOVERED` with a warning.
+- Reject non-canonical rationals instead of normalising them.
+
+Still open:
+
+1. Accept the duplicate-row policy, status names, output schema and certificates.
+2. Accept or amend the provisional limits of §3.3.
+3. Choose whether Lagrange, Newton, or both are required baselines.
+4. Set the size and distributions of the first frozen suite, within §3.3.
+5. Choose the reference environment and measurement method.
+6. Arrange an independent review of this version by a different contributor.
+7. Approve performance budgets after baseline measurements exist.
 
 ## 15. Review checklist
 
@@ -315,6 +392,8 @@ A reviewer should attempt to falsify the specification by checking:
 - consistency classification for exactly \(d+1\) versus more than \(d+1\) distinct points;
 - canonical zero-polynomial and coefficient output;
 - exact arithmetic throughout parsing, interpolation, evaluation, and verification;
+- certificate construction and verification, including \(m=0\);
+- the reference classification table of §9.1;
 - independence of verifier and generator;
 - whether the evaluation suite can accidentally leak the hidden polynomial;
 - whether every status has an unambiguous mathematical or operational meaning;

@@ -28,7 +28,8 @@ ADR-0001 is accepted. The first experiment is exact recovery of **univariate pol
 Initial exclusions: noisy data, irrational/transcendental functions, multivariate polynomials, and unrestricted symbolic expressions. Exact observations do not establish a unique generating function outside the declared class and degree bound.
 
 ## Current verified status
-- PRs #1–#4 are merged.
+- PRs #1–#7 are merged.
+- Specification version 0.2 is a draft; it is not accepted.
 - `docs/POLYNOMIAL_RECOVERY_SPEC_V0.md` exists and remains a draft for independent review, not accepted.
 - Implementation is not authorized.
 - No recovery engine, independent verifier, benchmark generator, automated test suite, CLI, API, or database is claimed to exist.
