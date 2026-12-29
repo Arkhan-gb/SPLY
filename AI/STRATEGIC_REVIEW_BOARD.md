@@ -165,6 +165,69 @@ _No independent AI review entries have been recorded in this board yet. The init
 
 <!-- APPEND NEW REVIEW ENTRIES BELOW THIS LINE. DO NOT DELETE OR REWRITE PRIOR ENTRIES. -->
 
+## Review Entry — 2026-12-28 — Claude
+
+- **Role(s):** Mathematics, evaluation method, security/reliability, governance, red team. Research, formal methods and product/UX only briefly.
+- **Model/version (if known):** Claude Sonnet 5.6.
+- **Review type:** Independent review of the current `main`. Not fully independent of the specification: it builds on proposals from my own Phase Zero review, so another model should check F1–F5.
+- **Repository baseline:** `main` at `537f778`.
+- **Files and history inspected:** all canonical documents in START_HERE and this board; the v0 specification; ADR-0001; foundations; roadmap; architecture; README; AGENTS; Charter (searched sections only); PRs #1–#6 (descriptions; comments and reviews of #1–#4); issue list; branch list.
+- **Scope actually reviewed:** `docs/POLYNOMIAL_RECOVERY_SPEC_V0.md` (both Task 1 and Task 2 of NEXT_ACTIONS) and document consistency. No source code exists.
+- **Executive assessment:** The core mathematics (§2.1, §4, §5) held up: I found no counterexample to the uniqueness or insufficiency statements, including d=0. The specification is not ready for acceptance. Its success metric does not say what a false recovery is, resource limits are undefined, and its own output example breaks its canonical-form rule. These are cheap to fix before any code exists.
+- **Findings:**
+
+  - **F1 [BLOCKER] With exactly d+1 points, the data cannot contradict the degree bound.**
+    - Claim: §5 returns `RECOVERED` for *every* input with exactly d+1 distinct x. §9 has no required case where the hidden degree exceeds d, and §10 "zero false `RECOVERED`" does not say false relative to what.
+    - Evidence: §5 steps 5–6; §9.1–9.2; §10.
+    - Why it matters: a wrong bound gives a confident wrong answer. A test generator that makes "inconsistent" cases by changing one y at exactly d+1 points produces consistent cases with wrong expected labels.
+    - Counterexample: x² sampled at 0 and 1 with d=1 returns p=x, which is correct under the stated assumption and wrong at x=2 (check C2, C3).
+    - Resolution: define expected status from (D, d) alone; require ≥ d+2 distinct points for perturbation-based inconsistent cases; add out-of-class cases; report `redundant_points = m − (d+1)` and say that at 0 the bound was assumed, not tested.
+    - Confidence: high.
+
+  - **F2 [BLOCKER] Resource limits are required but not defined.**
+    - Claim: §3.2, §5 step 1 and gate 8 require explicit limits; none is given, and §14 does not list runtime input limits as an open decision (item 5 covers suite ranges).
+    - Evidence: with 32-bit random inputs (seed 0), the largest coefficient had 1,004 bits at d=5, 11,743 at d=20 and 43,486 at d=40 (C7).
+    - Why it matters: per-value and degree limits can each look small while their combination is not. If Python is chosen, integer/string conversion above 4,300 digits raises `ValueError` by default, so valid input or a correct result could surface as `INVALID_INPUT` or `INTERNAL_ERROR` (C6, C7 at d=40).
+    - Resolution: limits on degree, row count, digits per rational, total input bytes and output bits, checked before arithmetic, each mapped to `RESOURCE_LIMIT`; test just below and above each.
+    - Confidence: high for the growth on these inputs; it is one sample, not a bound.
+
+  - **F3 [HIGH] Negative results are never verified.**
+    - Claim: §8 verifies only a candidate polynomial. A solver that wrongly returns `INSUFFICIENT_DATA` or `INCONSISTENT_DATA` passes the verifier.
+    - Resolution: require certificates checkable by exact evaluation. Insufficient: two different polynomials in P_d fitting D (C4). Conflict: the two rows. Degree violation: d+2 distinct points whose order-(d+1) divided difference is nonzero.
+    - Confidence: high.
+
+  - **F4 [HIGH] The rational grammar is prose, not a grammar.**
+    - Claim: §3.1 does not say whether `2/4`, `-0`, `007` or `+1` are rejected or normalised ("canonical form" is only "proposed"). Surrounding spaces, duplicate JSON keys and unknown fields are not addressed.
+    - Failure scenario: the obvious Python check `^-?\d+(/\d+)?$` accepts a non-ASCII digit, a trailing newline, `007`, `-0`, `2/4` and `1/0`; `int()` accepts `1_000` and padded text (C5).
+    - Resolution: full-match `0|-?[1-9][0-9]*|-?[1-9][0-9]*/([2-9]|[1-9][0-9]+)` plus a gcd=1 check; reject duplicate keys and unknown fields.
+    - Confidence: high.
+
+  - **F5 [HIGH] The §6 example contradicts the §6 rule.**
+    - Claim: the example shows `["1/2","0","1","0"]`; the rule below it says trailing zeros are removed. For the §3 input the canonical vector is `["1/2","0","1"]` (C1). A verifier following §8 item 2 would reject the example.
+    - Also: the schema has no field for the polynomial's degree or for the selected points that §5 says are recorded.
+    - Confidence: high.
+
+  - **F6 [MEDIUM] Canonical documents disagree.**
+    - `AGENTS.md` "Scope" and `README.md` still call Function Discovery only *proposed*; ADR-0001 is accepted. Charter §6 lists a wider initial scope (including elementary functions) without pointing to the ADR.
+    - `AI/NEXT_ACTIONS.md` §2 and `AI/PROJECT_CONTEXT.md` say PRs #1–#4; #5 and #6 are also merged. The continuity handoff in SHARED_WORKSPACE still says awaiting merge.
+    - `AI/START_HERE.md` does not list this board.
+    - Resolution: one small documentation PR.
+
+  - **F7 [MEDIUM] "Never merge your own PR" is not enforced.** The GitHub branches API reports `main` as `protected: false` (rulesets not checked). Resolution, owner only: require a PR before merging.
+
+  - **F8 [LOW] Off-grid evaluation adds nothing once coefficients match exactly** (§9.3): equal coefficient vectors are the same function. Keep it only as a differential test of evaluation code. This corrects the emphasis my Phase Zero F2 gave to held-out points for this narrow task. Also, the d=0 sentence in §2.1 sits confusingly under "fewer than d+1".
+
+- **What is already strong / should be preserved:** narrow scope; exact arithmetic only; `m` counted on distinct x; operational outcomes kept apart from mathematical ones; no `sympify`; explicit non-goals; closed implementation gate.
+- **Missing evidence or experiments:** no reference environment, baseline timings or memory figures. A frozen suite can be overfitted: also run property tests with fresh recorded seeds.
+- **Proposals (not decisions):** the resolutions above. For formal methods, Mathlib already has `Mathlib.LinearAlgebra.Lagrange` with uniqueness theorems (e.g. `Lagrange.eq_interpolate`); cite it for §2.1 instead of proving it again. Source: https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Lagrange (accessed 2026-12-28; page partly read). Citing it does not verify SPLY code. Do not add Lean to v0.
+- **Potential conflicts with accepted decisions:** none; no scope change proposed.
+- **Tests / calculations / searches actually performed:** `python3 docs/reviews/2026-12-28-spec-v0-checks.py` (Python 3.13.18, standard library); one search and one page read for the Mathlib reference.
+- **Not performed / limitations:** no engine, verifier or benchmark exists, so none was tested; no literature survey; no user research; Lean was not run; status of Phase Zero F7 (SRBench) not revisited. Phase Zero F11 (no licence) remains open.
+- **Questions for the owner:** (1) When the bound is untested (exactly d+1 points), should the status stay `RECOVERED` with a warning (my recommendation), or require d+2 points? (2) Should non-canonical rationals be rejected (recommended) or normalised?
+- **Recommended priority:** Before implementation.
+- **One concrete next action:** draft specification v0.2 in a documentation-only PR that resolves F1–F5, with the owner's answers to the two questions; no code.
+
+
 ---
 
 ## 9. Reusable onboarding prompt
