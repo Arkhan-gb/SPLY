@@ -1,9 +1,9 @@
 # SPLY — Current Mission and Next Actions
 
-**Last updated:** 2026-12-28  
+**Last updated:** 2026-12-29  
 **Status:** Active handoff; Phase Zero.  
 **Owner:** Human project owner (final authority).  
-**Current task:** Independently review specification version 0.2 (Polynomial Recovery Specification v0).  
+**Current task:** Obtain an independent adversarial review of specification v0.2 using `docs/reviews/INDEPENDENT_REVIEW_REQUEST_V0_2.md`.  
 **Implementation gate:** CLOSED. Do not start implementation until the specification, evaluation protocol, and acceptance criteria are reviewed and explicitly accepted by the owner.
 
 This file is the operational starting point for the next human or AI contributor. Always verify the live repository before acting; this document is a handoff snapshot and may become stale.
@@ -34,6 +34,11 @@ Then inspect current main, branches, open/closed PRs, issues, and recent commits
 - The specification proposes exact Lagrange/Newton reference methods, an independent verifier, deterministic synthetic evaluation, status classification, and proposed Phase Zero exit gates. These are proposals, not completed code or experiments.
 
 ## 3. Immediate next actions — do these in order
+
+### Current owner action — assign independent review
+Send `docs/reviews/INDEPENDENT_REVIEW_REQUEST_V0_2.md` (or its GitHub URL) to a different AI/model than the author of v0.2. Ask it to return a report with evidence and counterexamples. No repository write access is required for the reviewer. The owner should bring the report back for consolidation.
+
+
 
 ### Task 1 — Independent mathematical review
 Review `docs/POLYNOMIAL_RECOVERY_SPEC_V0.md` without editing it first. Check:
