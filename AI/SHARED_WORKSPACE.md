@@ -135,3 +135,17 @@ Asynchronous handoff log, not a live chat room. Append dated entries; do not era
 5. Só então preparar v0.3 em branch/PR documental. Manter o implementation gate CLOSED até aceitação explícita da especificação e do protocolo de avaliação.
 
 - **Requested next action for the next agent:** construir a matriz de consolidação Claude × Gemini com referências exatas à v0.2 e marcar o que exige reprodução independente; não editar a especificação e não implementar.
+
+
+## Handoff — 2026-12-29 — Matriz formal de revisão adversarial da v0.2
+
+- **Agente/coordenador:** ChatGPT (GPT-6).
+- **Papel:** Revisão direta da especificação, consolidação de achados e preparação de plano de evidências.
+- **Status:** MATRIZ PRELIMINAR CRIADA; aguardando revisão independente; nenhuma decisão do proprietário; implementation gate CLOSED.
+- **Baseline:** `main` em `efb3542e2fd33b5f2dcd3b17eddc19f40f999171`; PR #11 já merged; v0.2 blob `14610ee4ae88a9f94ecd872be887f53e23ce9d2f`.
+- **Arquivo criado:** `docs/reviews/2026-12-29-v0-2-review-matrix.md` na branch `docs/review-matrix-v0-2-2026-12-29`; commit `a86ee86a2456df38869320d3eb8db2062efcab7e`; leitura posterior confirmou conteúdo e seções principais.
+- **Escopo:** Matriz Claude × Gemini; avaliação direta da especificação; seis observações adicionais; plano por gates para contrato normativo, cálculos exatos, análise de recursos e suíte congelada.
+- **Achados que merecem atenção especial:** escolha de certificado quando há múltiplos grupos conflitantes; recorrência/ordem da diferença dividida; limite lexical do degree_bound; taxonomia de RESOURCE_LIMIT; dependências compartilhadas do verificador; crescimento intermediário.
+- **Testes/experimentos:** nenhum software ou benchmark executado. Nenhum teste relatado por Claude/Gemini foi reproduzido. Não foi provado limite de crescimento de bits.
+- **Decisões do proprietário:** nenhuma solicitada ou presumida nesta etapa; nenhum achado foi convertido em política.
+- **Próxima ação solicitada:** revisão adversarial independente desta matriz, comparando-a com a v0.2 e os relatórios originais; sem editar a especificação e sem implementar.
