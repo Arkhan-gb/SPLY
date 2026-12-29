@@ -33,6 +33,9 @@ These capabilities represent research directions, not currently implemented feat
 
 ## 3. Mission
 
+SPLY's central discovery capability is to connect patterns and relationships across observations and information sources, assemble them into candidate explanations, and express those explanations as equations, rules, or structured models whenever appropriate. This is a core product direction, not a promise that every dataset has a discoverable or unique governing law.
+
+
 To develop reliable computational methods that transform available mathematical and scientific information into testable hypotheses, systematically investigate possible explanations, and evaluate the validity and limitations of resulting discoveries.
 
 ## 4. Core Scientific Principles
