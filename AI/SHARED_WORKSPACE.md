@@ -135,3 +135,28 @@ Asynchronous handoff log, not a live chat room. Append dated entries; do not era
 5. Só então preparar v0.3 em branch/PR documental. Manter o implementation gate CLOSED até aceitação explícita da especificação e do protocolo de avaliação.
 
 - **Requested next action for the next agent:** construir a matriz de consolidação Claude × Gemini com referências exatas à v0.2 e marcar o que exige reprodução independente; não editar a especificação e não implementar.
+
+
+---
+
+## 2026-12-29 — Intermediate-growth and parser-boundary research handoff
+
+**Status:** Research artifacts prepared in draft PR #15; no specification or production-code changes.
+
+**Baseline checked:** `main` at `efb3542e2fd33b5f2dcd3b17eddc19f40f999171`. Specification v0.2 blob remained `14610ee4ae88a9f94ecd872be887f53e23ce9d2f`.
+
+**Files added on branch `research/intermediate-growth-parser-boundary-2026-12-29`:**
+- `docs/reviews/2026-12-29-v0-2-intermediate-growth-parser.py`
+- `docs/reviews/2026-12-29-v0-2-intermediate-growth-parser.md`
+
+**Experiment actually run:** Python 3.13.5 on Linux; 30 deterministic degree-16 random rational interpolation cases with up to 30 decimal digits; one consistent 200-row case with 17 interpolation points and 183 exact held-out evaluations. All exact-equality assertions passed. Maximum observed intermediate bit length in the 30-case sample: 27,796 bits (median 27,567). In the 200-row case: 7,967 bits during interpolation, 3,203 bits during excess-point evaluation, 100 bits in final coefficients; observed `tracemalloc` peak 69,166 bytes and 0.1954 s. These are sample observations, not worst-case bounds or universal performance claims.
+
+**Parser finding:** In Python 3.13.5, default `json.loads` raises `ValueError` for a syntactically valid JSON integer token with 5,000 digits due to the runtime's 4,300-digit conversion limit. Spec v0.2 does not fully define how a very long `degree_bound` token is classified relative to `INVALID_INPUT`, `RESOURCE_LIMIT`, JSON parsing order, and oversized-literal handling. This is recorded as a contract ambiguity, not a universal implementation defect.
+
+**PR:** #15, draft/open/not merged. No tests of a production SPLY implementation were possible; none is authorized or claimed.
+
+**Other open research PRs:** #12 review matrix; #13 exact-arithmetic differential experiment; #14 conservative output-bit derivation. All remain draft/open/not merged.
+
+**Unresolved:** worst-case intermediate growth; adversarial rational constructions; deterministic resource-budget semantics; parser classification and lexical handling; independent audit of the output-bit derivation; independent review of spec v0.2.
+
+**Next action:** continue with adversarial analysis of rational arithmetic growth and reconcile parser classification rules. Keep the implementation gate CLOSED. No owner action is required yet.
