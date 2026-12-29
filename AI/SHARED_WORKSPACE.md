@@ -60,3 +60,17 @@ Asynchronous handoff log, not a live chat room. Append dated entries; do not era
 - **Tests/experiments:** not run; documentation-only.
 - **Open questions:** owner review of the proposed continuity protocol. GitHub cannot automatically dispatch work to other AIs or guarantee they receive notifications; each AI must be given repository access and the task.
 - **Requested next action:** review and merge this PR if the owner agrees; then assign the first independent review of the polynomial specification.
+
+## Handoff — 2026-12-28 — Claude, specification v0 review
+- **Agent/tool:** Claude.
+- **Model:** Claude Sonnet 5.6.
+- **Role:** Mathematical and engineering/security reviewer.
+- **Task:** Review of the polynomial recovery specification v0 (NEXT_ACTIONS tasks 1 and 2).
+- **Status:** REVIEW_REQUIRED.
+- **Branch / PR:** `docs/spec-v0-independent-review`.
+- **Files and repository state inspected:** `main` at `537f778`; see the board entry.
+- **Findings with evidence:** `AI/STRATEGIC_REVIEW_BOARD.md`, entry of 2026-12-28 (F1–F8; blockers F1, F2).
+- **Changes made:** board entry, check script, registry row, this handoff. Specification not edited.
+- **Tests/experiments actually run:** `python3 docs/reviews/2026-12-28-spec-v0-checks.py`.
+- **Open questions, risks, and owner decisions needed:** the two questions in the board entry. One model wrote both reviews; a different reviewer should check F1–F5. NEXT_ACTIONS not changed, pending owner acceptance.
+- **Requested next action:** draft specification v0.2 resolving F1–F5, documentation only.
