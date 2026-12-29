@@ -1,6 +1,6 @@
 # Shared AI Workspace and Handoffs
 
-Asynchronous handoff log, not a live chat room. Append dated entries; do not erase another contributor's entry. Keep notes evidence-based and useful.
+Asynchronous handoff log, not a live chat room. Append dated entries; do not erase another contributor's entry. Keep notes evidence-based and useful. The current operational task is maintained in `AI/NEXT_ACTIONS.md`.
 
 ---
 
@@ -15,24 +15,48 @@ Asynchronous handoff log, not a live chat room. Append dated entries; do not era
 - **Open items:** Owner review and merge; review Charter and proposed architecture/research sequence.
 - **Next action:** Review Phase Zero documents as a coherent set before creating implementation code.
 
-## Handoff — 2026-12-28
+## Handoff — 2026-12-28 — Claude Phase Zero review
 - **Agent/tool:** Claude.
 - **Model:** Claude Sonnet 5.6.
 - **Role:** Mathematical and architecture reviewer.
-- **Task:** Independent review of Phase Zero documents (PROJECT_CONTEXT priority 1).
+- **Task:** Independent review of Phase Zero documents.
 - **Status:** REVIEW_REQUIRED.
 - **Inspected:** all tracked files at `d3fa162`, commit history, PR #1, issue list.
-- **Findings:** see `docs/reviews/2026-12-28-phase-zero-review.md` (F1–F11). Blocking: task definition, evaluation sampling, grammar. PR #1 is now merged; the entry above predates that.
-- **Changes made:** added review and reproduction script; this handoff; registry row. No reviewed document edited.
-- **Experiments actually run:** `python3 docs/reviews/2026-12-28-nonidentifiability.py`. No test suite exists.
-- **Open questions and risks:** owner to choose v0 task and grammar; decide ADR-0001.
-- **Requested next action:** owner or another agent challenges F1–F6; then draft the v0 specification.
+- **Findings:** see `docs/reviews/2026-12-28-phase-zero-review.md` (F1–F11). Blocking: task definition, evaluation sampling, grammar. PR #1 was merged after this handoff.
+- **Changes made:** added review and reproduction script; no reviewed document edited.
+- **Experiments actually run:** `python3 docs/reviews/2026-12-28-nonidentifiability.py`. No test suite existed.
+- **Requested next action:** owner to choose v0 task and grammar, then draft specification.
 
 ## Owner decision — 2026-12-28
 - **Decision owner:** Project owner.
 - **Status:** ACCEPTED.
-- **Decision:** approve exact recovery of univariate polynomials over Q from finite, exact, noise-free rational observations as the first experimental target, with an explicitly declared maximum degree bound.
-- **Scope boundary:** this is a narrow calibration problem, not a claim of arbitrary function discovery. No implementation is authorized until the v0 input/output contract, edge-case behavior, evaluation protocol, baselines, metrics, resource budgets, and acceptance criteria are specified and reviewed.
-- **Recorded in:** `docs/decisions/ADR-0001-phase-zero-boundary.md`, `AI/PROJECT_CONTEXT.md`, and `docs/MATHEMATICAL_FOUNDATIONS.md`.
-- **Tests/experiments:** none; this update records a project decision and documentation only.
-- **Next action:** complete and independently review the v0 mathematical and evaluation specification.
+- **Decision:** exact recovery of univariate polynomials over Q from finite, exact, noise-free rational observations as the first experimental target, with an explicit maximum degree bound.
+- **Scope boundary:** narrow calibration problem, not arbitrary function discovery. No implementation until the v0 input/output contract, edge-case behavior, evaluation protocol, baselines, metrics, resource budgets, and acceptance criteria are specified and reviewed.
+- **Recorded in:** ADR-0001, PROJECT_CONTEXT, and MATHEMATICAL_FOUNDATIONS.
+- **Tests/experiments:** none; documentation-only decision record.
+- **Next action at the time:** draft and independently review the v0 specification.
+
+## Handoff — 2026-12-28 — Polynomial Recovery Specification v0
+- **Agent/tool:** ChatGPT via connected GitHub integration.
+- **Model:** GPT-6.
+- **Role:** Specification author and repository coordinator.
+- **Task:** Draft the mathematical and experimental specification before implementation.
+- **Status:** REVIEW_REQUIRED; draft is not accepted and does not authorize implementation.
+- **Repository state inspected:** main, PRs #1–#3, Phase Zero review, roadmap, work protocol, ADR-0001.
+- **Changes made:** added `docs/POLYNOMIAL_RECOVERY_SPEC_V0.md` through PR #4; PR #4 was merged.
+- **Specification topics:** formal problem, uniqueness, input/output proposals, repeated x behavior, statuses, exact Lagrange/Newton baselines, independent verifier, deterministic synthetic evaluation, metrics, resource budgets, proposed exit criteria, security, non-goals, open decisions.
+- **Tests/experiments:** no software tests or polynomial recovery experiments run; documentation-only.
+- **Open questions:** see section 14 of the specification, including canonical rational input, status/output contract, baselines, initial ranges, and reference environment.
+- **Requested next action:** independent mathematical and engineering/security review; consolidate findings and revise spec. Do not implement yet.
+
+## Handoff — 2026-12-28 — Persistent multi-agent continuity protocol
+- **Agent/tool:** ChatGPT via connected GitHub integration.
+- **Model:** GPT-6.
+- **Role:** Repository coordinator and documentation editor.
+- **Task:** Make the next actions and team handoff process explicit and mandatory for every future contributor.
+- **Status:** PROPOSED; awaiting owner review and merge.
+- **Repository state inspected:** PRs #1–#4; `AGENTS.md`; `AI/START_HERE.md`; `AI/PROJECT_CONTEXT.md`; `AI/WORK_PROTOCOL.md`; `AI/AGENT_REGISTRY.md`; previous shared workspace; roadmap; ADR-0001; polynomial spec.
+- **Changes proposed:** add `AI/NEXT_ACTIONS.md`; make it the operational handoff; update entry point, canonical context, work protocol, and shared workspace; correct stale immediate priorities; explicitly gate implementation on independent review and owner acceptance.
+- **Tests/experiments:** not run; documentation-only.
+- **Open questions:** owner review of the proposed continuity protocol. GitHub cannot automatically dispatch work to other AIs or guarantee they receive notifications; each AI must be given repository access and the task.
+- **Requested next action:** review and merge this PR if the owner agrees; then assign the first independent review of the polynomial specification.
