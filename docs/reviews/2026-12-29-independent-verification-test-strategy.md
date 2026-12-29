@@ -175,10 +175,10 @@ A mutant is “killed” only when a test reliably fails for the expected reason
 
 Use transformations with mathematically justified expected behavior:
 
-1. **Permutation:** permuting input rows preserves the mathematical status and recovered polynomial. Selected rows/certificates may change only as allowed by the contract.
-2. **Duplicate insertion:** adding a duplicate identical observation preserves status and polynomial; row_count changes, distinct_x_count does not.
-3. **Consistent affine change of y:** replacing every y by alpha*y+beta with rational alpha !=0 changes the polynomial accordingly and preserves consistency/status.
-4. **Invertible affine change of x:** x' = u*x+v with rational u !=0 transforms the polynomial by substitution and preserves degree/status.
+1. **Permutation:** permuting input rows preserves the mathematical status and recovered polynomial, provided the transformed serialization remains within input limits. Selected rows/certificates may change only as allowed by the contract.
+2. **Duplicate insertion:** adding a duplicate identical observation preserves the mathematical result when the new row remains within MAX_ROWS and MAX_INPUT_BYTES; row_count changes, distinct_x_count does not.
+3. **Consistent affine change of y:** replacing every y by alpha*y+beta with rational alpha !=0 changes the polynomial accordingly and preserves consistency/status, provided all transformed rationals remain canonical and within input/output limits.
+4. **Invertible affine change of x:** x' = u*x+v with rational u !=0 transforms the polynomial by substitution and preserves degree/status, provided all transformed rationals remain canonical and within limits.
 5. **Scaling representation:** equivalent rational values represented in noncanonical syntax must be rejected if v0.2's canonical-input rule is retained; mathematical equivalence must not bypass lexical contract.
 6. **Redundant point addition:** adding a point that exactly matches the candidate preserves RECOVERED and increments the redundant-point count.
 7. **Single-point corruption:** with m>=d+2, changing one distinct y so it no longer lies on the unique candidate should produce INCONSISTENT_DATA; choose fixtures whose non-membership is independently established.
