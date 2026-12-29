@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-28  
 **Status:** Active handoff; Phase Zero.  
 **Owner:** Human project owner (final authority).  
-**Current task:** Independently review and close the Polynomial Recovery Specification v0.  
+**Current task:** Independently review specification version 0.2 (Polynomial Recovery Specification v0).  
 **Implementation gate:** CLOSED. Do not start implementation until the specification, evaluation protocol, and acceptance criteria are reviewed and explicitly accepted by the owner.
 
 This file is the operational starting point for the next human or AI contributor. Always verify the live repository before acting; this document is a handoff snapshot and may become stale.
@@ -24,7 +24,8 @@ Then inspect current main, branches, open/closed PRs, issues, and recent commits
 
 ## 2. Verified project state at this handoff
 
-- PRs #1–#4 are merged into the repository history.
+- PRs #1–#7 are merged into the repository history.
+- Specification version 0.2 (draft) answers review findings F1–F5 and F8; it is not accepted. The next task is Task 1 and Task 2 below, on version 0.2, by a contributor other than its author.
 - ADR-0001 is accepted: first experiment is exact recovery of univariate polynomials over Q from finite, exact, noise-free rational observations, with an explicit maximum degree bound.
 - `docs/POLYNOMIAL_RECOVERY_SPEC_V0.md` exists but is explicitly a draft for independent review, not accepted.
 - No implementation is authorized yet.

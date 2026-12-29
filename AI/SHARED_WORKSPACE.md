@@ -74,3 +74,18 @@ Asynchronous handoff log, not a live chat room. Append dated entries; do not era
 - **Tests/experiments actually run:** `python3 docs/reviews/2026-12-28-spec-v0-checks.py`.
 - **Open questions, risks, and owner decisions needed:** the two questions in the board entry. One model wrote both reviews; a different reviewer should check F1–F5. NEXT_ACTIONS not changed, pending owner acceptance.
 - **Requested next action:** draft specification v0.2 resolving F1–F5, documentation only.
+
+## Handoff — 2026-12-28 — Claude, specification version 0.2
+- **Agent/tool:** Claude.
+- **Model:** Claude Sonnet 5.6.
+- **Role:** Specification author.
+- **Task:** Revise the polynomial recovery specification for review findings F1–F5 and F8.
+- **Status:** REVIEW_REQUIRED; not accepted; implementation not authorized.
+- **Branch / PR:** `docs/spec-v0-2`.
+- **Files and repository state inspected:** `main` at `568c714` (PR #7 merged).
+- **Owner input:** approved drafting with two recommendations: warn at exactly d+1 points; reject non-canonical rationals. Recorded in the board decision register.
+- **Changes made:** specification 0.2; limit-measurement script; NEXT_ACTIONS, PROJECT_CONTEXT and board decision register updated. F6 (other document drift) and F7 (branch protection) not addressed.
+- **Tests/experiments actually run:** the limit-measurement script; an ad hoc check that the JSON examples parse, the grammar table holds and the examples' arithmetic is right. No engine or test suite exists.
+- **Adversarial check:** a separate subagent of the same model read the draft and reported eight defects in the output contract and evaluation table; all were edited. The edits were not re-reviewed, and this does not replace an independent reviewer.
+- **Open questions and risks:** provisional limits rest on single-seed samples; section 14 of the specification.
+- **Requested next action:** a different contributor or model tries to falsify version 0.2.
