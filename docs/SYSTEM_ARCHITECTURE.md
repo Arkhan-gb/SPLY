@@ -7,6 +7,19 @@ Separate discovery from verification; keep shared infrastructure reusable withou
 
 ## 2. Logical components
 
+### Core discovery capability — cross-information pattern synthesis (proposed)
+The engine should be designed to:
+1. Detect local patterns and useful features in each input source.
+2. Represent entities, variables, events, constraints, units, provenance, and candidate relationships.
+3. Connect related evidence across sources while preserving where each observation came from.
+4. Assemble candidate explanations from those relationships, including equations, symbolic rules, graphs, and mathematical structures where suitable.
+5. Rank alternatives using fit, simplicity, consistency with constraints, robustness, and evidence quality.
+6. Identify missing information and, where useful, recommend the next observation that could distinguish competing explanations.
+7. Send each candidate and its explicit claims to independent verification.
+
+This capability is the central long-term product direction. It is not a claim that the system can infer causation, discover a unique law from arbitrary finite data, or automatically establish scientific truth. The first polynomial experiment remains a narrow calibration milestone, not the full discovery engine.
+
+
 ### Shared core (proposed)
 1. **Input & Representation:** validate input and preserve units, domains, precision, provenance, constraints.
 2. **Pattern Analysis:** descriptive features such as differences, ratios, monotonicity, periodicity, symmetry, and growth indicators where applicable.

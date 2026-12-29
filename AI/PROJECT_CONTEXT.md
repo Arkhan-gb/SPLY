@@ -16,6 +16,9 @@ SPLY (Mathematical & Scientific Discovery System) is a proposed computational re
 6. Measured computational efficiency and resource budgets.
 7. Incremental engineering justified by experiments.
 
+## Core product direction — pattern and relationship discovery (owner-requested direction; not implemented)
+The central long-term capability is to detect patterns within information, connect relationships across datasets or sources, and assemble those relationships into candidate explanations. Outputs may include equations, symbolic rules, graphs, mathematical structures, or scientific models. The engine should preserve provenance, compare competing explanations, expose missing evidence, and route claims to independent verification. It must not assume that a pattern implies causation or that finite observations identify a unique law.
+
 ## Long-term research directions (not implemented)
 Function discovery; integral discovery; theorem/conjecture discovery; scientific model discovery; geometric, algebraic, and combinatorial structural discovery. These are research goals, not implemented capabilities.
 
