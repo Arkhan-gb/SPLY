@@ -89,3 +89,49 @@ Asynchronous handoff log, not a live chat room. Append dated entries; do not era
 - **Adversarial check:** a separate subagent of the same model read the draft and reported eight defects in the output contract and evaluation table; all were edited. The edits were not re-reviewed, and this does not replace an independent reviewer.
 - **Open questions and risks:** provisional limits rest on single-seed samples; section 14 of the specification.
 - **Requested next action:** a different contributor or model tries to falsify version 0.2.
+
+
+## Handoff — 2026-12-29 — Consolidação das revisões adversariais da especificação v0.2
+
+- **Agente/coordenador:** ChatGPT (GPT-6), com base nos relatórios trazidos pelo proprietário.
+- **Papel:** Síntese técnica e atualização da linha do tempo para continuidade entre agentes.
+- **Status:** CONSOLIDAÇÃO PRELIMINAR; nenhuma alteração da especificação foi feita; nenhuma decisão de achado foi formalmente aceita pelo proprietário; implementation gate permanece CLOSED.
+- **Baseline GitHub verificado nesta tarefa:** `main` em `78ee1c0bc26378ff302b2bdfe422214600e1c186`; PR #10 merged. A especificação v0.2 permanece no blob `14610ee4ae88a9f94ecd872be887f53e23ce9d2f`. O baseline do pedido de revisão (`39fba2ac8cd78de7eebee97386fe09dde97bb087`) corresponde a um commit existente na história, mas não é o HEAD atual.
+- **Arquivos consultados no GitHub:** `docs/POLYNOMIAL_RECOVERY_SPEC_V0.md`, `docs/reviews/INDEPENDENT_REVIEW_REQUEST_V0_2.md`, `AI/NEXT_ACTIONS.md`, `AI/SHARED_WORKSPACE.md`, `AI/STRATEGIC_REVIEW_BOARD.md`, `AGENTS.md` e `docs/decisions/ADR-0001-phase-zero-boundary.md`. Também foi consultado o histórico recente de commits e PRs.
+- **Relatórios considerados:**
+  1. Revisão adversarial de Claude sobre v0.2 (Claude também foi autor da v0.2; portanto, não satisfaz o requisito de revisão independente por outro modelo). Relatório trazido pelo proprietário.
+  2. Relatório de revisão independente recebido posteriormente, identificado na conversa como Gemini. O próprio relatório declara acesso integral apenas ao pedido de revisão e à especificação v0.2; não confirmou HEAD/branches/PRs nem leu os documentos de governança e o script de medição.
+- **Limitação de evidência:** Os testes e medições relatados pelos revisores são afirmações dos relatórios; não foram reproduzidos nesta tarefa. Não foi executado código, engine, benchmark ou suíte de testes.
+
+### Síntese dos achados
+
+| Tema | Evidência/revisão | Avaliação preliminar do coordenador | Encaminhamento |
+|---|---|---|---|
+| Certificados e verificador (Gemini F-001; Claude P6) | Há regras e exemplos na v0.2, mas o contrato de serialização e a canonicalidade dos índices/certificados merecem precisão adicional. | Parcialmente confirmado; não assumir que todo certificado válido precisa ser canônico sem decisão normativa explícita. | Formalizar schemas exatos e recorrência da diferença dividida; definir se o verificador exige certificado canônico. |
+| Determinismo e limites (Gemini F-002; Claude P1/P5/P7) | A v0.2 já limita MAX_OUTPUT_BITS aos coeficientes/vetores reportados e já prevê exceção de determinismo para RESOURCE_LIMIT por orçamento de tempo/memória. Crescimento intermediário e comportamento operacional ainda merecem análise. | A crítica de invariância absoluta não procede como formulada; risco de crescimento intermediário permanece relevante. | Separar determinismo matemático, determinismo do certificado e resultado operacional sob preempção; analisar limites intermediários e orçamento. |
+| Casos de avaliação fora do grau (Gemini F-003; Claude P3/P4) | A v0.2 reconhece que casos com grau oculto k>d podem ser consistentes ou inconsistentes dependendo dos pontos; o oráculo exato deve decidir. | Não há contradição necessária, mas o protocolo precisa exigir status esperado congelado por caso, calculado pelo oráculo. | Tornar explícito que a faixa d+2 ≤ m ≤ k é classificada pelo oráculo exato; não remover essa faixa dos testes. |
+| Exemplos de saída (Gemini F-004) | Faltam exemplos completos e inequívocos para todos os estados/certificados. | Melhoria válida e de baixo custo. | Incluir exemplos JSON completos para TWO_SOLUTIONS, CONFLICT, DEGREE_VIOLATION e RESOURCE_LIMIT. |
+| Crescimento intermediário (Gemini F-005; Claude P7/Q2) | Limites de entrada/saída não demonstram, por si só, um limite para numeradores/denominadores intermediários ou memória/tempo no pior caso. Medições empíricas são amostras, não prova de limite universal. | Risco real, HIGH para resolução pré-implementação; medições existentes não bastam para provar cobertura de todo o domínio admitido. | Definir política de crescimento intermediário e limites operacionais, ou restringir explicitamente o domínio/algoritmo antes da implementação. |
+| Governança não auditada pelo revisor (Gemini F-006) | O revisor declarou não ter conseguido acessar documentos de governança. Os arquivos existem no repositório e foram consultados pelo coordenador. | Limitação de escopo do relatório, não defeito demonstrado da especificação. | Próximo revisor deve citar os arquivos e commits efetivamente lidos; não tratar F-006 como finding técnico confirmado. |
+| Números grandes e precisão (Claude P2) | Claude relata que casos acima de 2^53 e próximos ao limite de dígitos deixaram de aparecer explicitamente na descrição da suíte. | Lacuna plausível e importante para aritmética exata; medições/testes alegados não foram reproduzidos aqui. | Reintroduzir famílias de testes para inteiros >2^53 e literais próximos ao limite de 30 dígitos, com expected outputs exatos. |
+| Versionamento da suíte (Claude P3) | A descrição de seed/versão do gerador não garante, sozinha, versionamento imutável dos casos e resultados esperados. | Melhoria necessária para reprodutibilidade. | Versionar suite congelada, gerador, seeds, expected outputs e regras de atualização. |
+| Posição das mutações (Claude P4) | A posição do y alterado em casos inconsistentes pode afetar a cobertura dos testes. | Melhoria válida. | Testar mutações em pontos usados na interpolação e em pontos excedentes, incluindo primeiro e último excedente. |
+| Limites de parsing (Claude P5) | Há risco de divergência entre RESOURCE_LIMIT e INVALID_INPUT para literais numéricos enormes se o tamanho não for verificado antes da conversão. | Precisa de conferência direta da regra normativa e do parser escolhido; não fechar sem reproduzir. | Definir ordem de checagem lexical e classificação do erro antes da implementação. |
+| Documentação desatualizada (Claude P8) | Alguns documentos de contexto ainda citam apenas PRs #1–#7; o histórico atual inclui PRs #8–#10. | Drift documental verificável em pelo menos os arquivos consultados. | Atualizar referências de histórico/status em PR documental separado após a revisão técnica. |
+
+### Decisões ainda NÃO tomadas pelo proprietário
+
+- Não foi aceita/rejeitada formalmente nenhuma finding de Claude ou Gemini.
+- Não foi aprovada a v0.3 nem congelada a especificação.
+- Não foi autorizada implementação.
+- A avaliação acima é uma triagem do coordenador, não substitui prova matemática, reprodução de testes ou decisão do proprietário.
+
+### Próximas ações em ordem
+
+1. Fazer uma matriz formal de findings Claude × Gemini, preservando IDs, evidências, divergências, severidade original e decisão proposta.
+2. Verificar diretamente na v0.2 cada finding ainda discutível, especialmente certificados canônicos, schemas de saída, limites intermediários e parsing.
+3. Reproduzir ou refazer os testes essenciais: números grandes, mutações em posições diferentes, casos k>d com oráculo exato, limites no valor e imediatamente acima.
+4. Registrar decisões do proprietário para cada finding: ACCEPTED, REJECTED, DEFERRED ou NEEDS_EVIDENCE.
+5. Só então preparar v0.3 em branch/PR documental. Manter o implementation gate CLOSED até aceitação explícita da especificação e do protocolo de avaliação.
+
+- **Requested next action for the next agent:** construir a matriz de consolidação Claude × Gemini com referências exatas à v0.2 e marcar o que exige reprodução independente; não editar a especificação e não implementar.
